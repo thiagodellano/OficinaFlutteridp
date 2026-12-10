@@ -1,23 +1,32 @@
-enum Especies { fauna, flora }
+enum TipoEspecie { fauna, flora }
 
 class Especie {
-  final String nome;
-  final String nomeCien
-  final TipoEspecie tipo;
-  final String status;
-  final String descricao;
+    final String nome;
+    final String nomeCientifico;
+    final TipoEspecie tipo;
+    final String status; //IUCN status
+    final String descricao;
 
-}
+    const Especie({
+      required this.nome,
+      required this.nomeCientifico,
+      required this.tipo,
+      required this.status,
+      required this.descricao,
+    });
 
-Bool get ameacada => const ['VU', 'EN', 'CR'].contains(status);
+// Final - só pode ser atribuído uma vez
 
-String get statusDescricao => switch (status) {
-    'LC' => 'Pouco Preocupante',
-    'NT' => 'Quase Ameacada',
+  bool get ameacada => const ['VU', 'EN', 'CR'].contains(status);
+
+  String get statusDescricao => switch (status) {
+    'LC' => 'Pouco preocupante',
+    'NT' => 'Quase ameacada',
     'VU' => 'Vulneravel',
-    'EN' => 'Em Perigo',
+    'EN' => 'Em perigo',
     'CR' => 'Criticamente em perigo',
     'EW' => 'Extinto na natureza',
     'EX' => 'Extinto',
-    _ => 'Nao Avaliada',
+    _    => 'Não Avaliada',
   };
+}
