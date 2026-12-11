@@ -17,6 +17,25 @@ class _NovoAvistamentoPageState extends State<NovoAvistamentoPage> {
   final _localController = TextEditingController();
   Especie? _especie;
   int _quantidade = 1;
+  DateTime? _dataAvistamento;
+
+  Future<void> selecionarData() async {
+  final DateTime? dataSelecionada = await showDatePicker(
+    context: context,
+    initialDate: DateTime.now(),
+    firstDate: DateTime(2000),
+    lastDate: DateTime.now(),
+    helpText: 'Selecione a data do avistamento',
+    cancelText: 'Cancelar',
+    confirmText: 'Confirmar',
+  );
+
+  if (dataSelecionada != null) {
+    setState(() {
+      _dataAvistamento = dataSelecionada;
+    });
+  }
+}
 
   @override
   void dispose() {
@@ -24,15 +43,24 @@ class _NovoAvistamentoPageState extends State<NovoAvistamentoPage> {
     super.dispose();
   }
 
-  void salvar() {
-    if (!_formkey.currentState!.validate()) return;
+void salvar() {
+  if (!_formkey.currentState!.validate()) return;
+
+  if (_dataAvistamento == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Selecione a data do avistamento.'),
+      ),
+    );
+    return;
+  }
 
     context.read<AvistamentoProvider>().adicionar(
       Avistamento(
         especie: _especie!,
         local: _localController.text,
         quantidade: _quantidade,
-        data: DateTime.now(),
+        data: _dataAvistamento!,
       ),
     );
 
@@ -74,11 +102,34 @@ class _NovoAvistamentoPageState extends State<NovoAvistamentoPage> {
               ),
 
               validator: (value) => value == null || value.trim().length < 3
-                  ? 'Informe o local (mínimo de 3 caracteres)'
-                  : null,
-            ),
-            const SizedBox(height: 16),
-            Row(
+    ? 'Informe o local (mínimo de 3 caracteres)'
+    : null,
+),
+const SizedBox(height: 16),
+
+TextFormField(
+  readOnly: true,
+  decoration: const InputDecoration(
+    labelText: 'Data do avistamento',
+    hintText: 'Selecione uma data',
+    border: OutlineInputBorder(),
+    suffixIcon: Icon(Icons.calendar_today),
+  ),
+  controller: TextEditingController(
+    text: _dataAvistamento == null
+        ? ''
+        : '${_dataAvistamento!.day.toString().padLeft(2, '0')}/'
+          '${_dataAvistamento!.month.toString().padLeft(2, '0')}/'
+          '${_dataAvistamento!.year}',
+  ),
+  onTap: selecionarData,
+  validator: (_) => _dataAvistamento == null
+      ? 'Selecione uma data'
+      : null,
+),
+
+const SizedBox(height: 16),
+Row(
               children: [
                 const Text('Quantidade'),
                 IconButton(
